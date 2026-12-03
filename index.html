@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control de tensión arterial</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1c1f24;--mut:#5d6570;--bd:#d9dde3;--pri:#2563eb;
+--n:#1e9e4a;--e:#d4a50a;--g1:#e8820c;--g2:#d93025;--cr:#8e0e2b;
+--nb:#dff5e6;--eb:#fdf3cc;--g1b:#fde5cc;--g2b:#fcdcd9;--crb:#f1cdd9;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1e2126;--fg:#eceef1;--mut:#a0a8b3;--bd:#353a42;--pri:#6ea0ff;
+--n:#3ec46d;--e:#e6bb2e;--g1:#f09a38;--g2:#f0574b;--cr:#d6456e;--nb:#17321f;--eb:#3a3210;--g1b:#3d2810;--g2b:#40201d;--crb:#451a2a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161a;--card:#1e2126;--fg:#eceef1;--mut:#a0a8b3;--bd:#353a42;--pri:#6ea0ff;
+--n:#3ec46d;--e:#e6bb2e;--g1:#f09a38;--g2:#f0574b;--cr:#d6456e;--nb:#17321f;--eb:#3a3210;--g1b:#3d2810;--g2b:#40201d;--crb:#451a2a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:720px;margin:0 auto;padding:12px 12px 40px}
+h1{font-size:20px;margin:6px 0 10px}h2{font-size:16px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:10px 4px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font:inherit;font-weight:600}
+.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+input.big{font-size:26px;text-align:center;font-weight:700}
+.btn{padding:12px 14px;border:0;border-radius:10px;background:var(--pri);color:#fff;font:inherit;font-weight:700;width:100%;margin-top:10px}
+.btn.s{background:var(--card);color:var(--fg);border:1px solid var(--bd);font-weight:600;margin-top:8px}
+.btn.d{background:transparent;color:var(--g2);border:1px solid var(--bd);padding:4px 8px;width:auto;margin:0;font-size:13px}
+.bd{display:inline-block;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:700;border:2px solid;white-space:nowrap}
+.c-n{background:var(--nb);border-color:var(--n)}.c-e{background:var(--eb);border-color:var(--e)}
+.c-g1{background:var(--g1b);border-color:var(--g1)}.c-g2{background:var(--g2b);border-color:var(--g2)}
+.c-cr{background:var(--crb);border-color:var(--cr)}
+.box{border-radius:14px;border:4px solid;padding:14px;text-align:center;margin-bottom:12px}
+.big-n{font-size:44px;font-weight:800;line-height:1.1}
+.alert{background:var(--crb);border:2px solid var(--cr);border-radius:12px;padding:12px;margin:10px 0;font-weight:600}
+.pv{margin-top:10px;text-align:center;min-height:30px}
+.slots{display:flex;gap:6px;margin:6px 0 2px}.slot{width:28px;height:28px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;font-size:12px;color:var(--mut)}
+.slot.f{background:var(--pri);border-color:var(--pri);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:middle}th{color:var(--mut);font-weight:600;font-size:12px}
+.sc{overflow-x:auto}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.nav button{padding:8px 14px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;font:inherit;font-size:18px}
+.nav b{text-align:center;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chip{font-size:12px;padding:2px 7px;border-radius:8px;border:2px solid}
+.day{border-left:6px solid var(--bd);padding:8px 10px;margin-bottom:8px;background:var(--bg);border-radius:8px}
+.mut{color:var(--mut);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+textarea{min-height:120px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>🩺 Control de tensión arterial</h1>
+<div class="tabs"><button data-t="reg" class="on">Registrar</button><button data-t="dash">Dashboard</button><button data-t="dat">Datos</button></div>
+<div id="v"></div>
+</div>
+<script>
+var DN=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+var CT={n:['Normal','n'],e:['Elevada','e'],g1:['Hipertensión grado 1','g1'],g2:['Hipertensión grado 2','g2'],cr:['Crisis hipertensiva','cr']};
+function cat(s,d){if(s>180||d>120)return'cr';if(s>=140||d>=90)return'g2';if(s>=130||d>=80)return'g1';if(s>=120)return'e';return'n'}
+function bd(k){return'<span class="bd c-'+k+'">'+CT[k][0]+'</span>'}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function p2(n){return(n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function pd(s){return new Date(s+'T00:00:00')}
+function add(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ymd(d)}
+function mon(s){var d=pd(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
+function fd(s){var a=s.split('-');return a[2]+'/'+a[1]}
+function fdy(s){var a=s.split('-');return a[2]+'/'+a[1]+'/'+a[0]}
+var KEY='tension:v1',rows=[],tab='reg',wk=mon(ymd(new Date())),msg='';
+try{rows=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){rows=[]}
+function save(){rows.sort(function(a,b){return(a.date+a.time)<(b.date+b.time)?-1:1});try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function avg(a,f){return a.length?Math.round(a.reduce(function(s,r){return s+r[f]},0)/a.length):0}
+function stats(a){if(!a.length)return null;var s=avg(a,'sys'),d=avg(a,'dia');var ps=a.filter(function(r){return r.pul});
+var c={n:0,e:0,g1:0,g2:0,cr:0};a.forEach(function(r){c[cat(r.sys,r.dia)]++});
+return{n:a.length,s:s,d:d,p:ps.length?avg(ps,'pul'):'',maxS:Math.max.apply(0,a.map(function(r){return r.sys})),maxD:Math.max.apply(0,a.map(function(r){return r.dia})),minS:Math.min.apply(0,a.map(function(r){return r.sys})),minD:Math.min.apply(0,a.map(function(r){return r.dia})),k:cat(s,d),c:c}}
+function inRange(a,b){return rows.filter(function(r){return r.date>=a&&r.date<=b})}
+function chip(r){var k=cat(r.sys,r.dia);return'<span class="chip c-'+k+'">'+r.time+' · '+r.sys+'/'+r.dia+'</span>'}
+var $=function(i){return document.getElementById(i)};
+function render(){
+document.querySelectorAll('.tabs button').forEach(function(b){b.className=b.dataset.t===tab?'on':''});
+$('v').innerHTML=tab==='reg'?vReg():tab==='dash'?vDash():vDat();
+if(tab==='reg')bindReg();if(tab==='dat')bindDat();
+}
+document.querySelector('.tabs').onclick=function(e){var t=e.target.dataset.t;if(t){tab=t;msg='';render()}};
+/* ---------- Registrar ---------- */
+function vReg(){
+var now=new Date(),today=ymd(now),tm=p2(now.getHours())+':'+p2(now.getMinutes());
+var td=rows.filter(function(r){return r.date===today});
+var slots='';for(var i=0;i<Math.max(5,td.length);i++)slots+='<div class="slot'+(i<td.length?' f':'')+'">'+(i+1)+'</div>';
+return'<div class="card"><h2>Nueva toma</h2>'+
+'<div class="row"><div><label>Fecha</label><input type="date" id="fd" value="'+today+'"></div><div><label>Hora</label><input type="time" id="ft" value="'+tm+'"></div></div>'+
+'<div class="row" style="margin-top:10px"><div><label>Sistólica (alta)</label><input class="big" type="number" inputmode="numeric" id="fs" min="50" max="300" placeholder="120"></div>'+
+'<div><label>Diastólica (baja)</label><input class="big" type="number" inputmode="numeric" id="fdi" min="30" max="200" placeholder="80"></div></div>'+
+'<div class="row" style="margin-top:10px"><div><label>Pulso (opcional)</label><input type="number" inputmode="numeric" id="fp" min="30" max="220"></div><div><label>Nota (opcional)</label><input type="text" id="fn" maxlength="80" placeholder="brazo izq., tras café…"></div></div>'+
+'<div class="pv" id="pv"></div><div id="al"></div>'+
+'<button class="btn" id="sv">Guardar toma</button><div class="mut" id="ms" style="margin-top:8px;text-align:center">'+esc(msg)+'</div></div>'+
+'<div class="card"><h2>Hoy ('+td.length+' tomas)</h2><div class="slots">'+slots+'</div><div class="chips">'+td.map(chip).join('')+'</div></div>'+
+'<div class="mut">Reposa 5 min sentado antes de medir. Esta app no sustituye el consejo médico.</div>';
+}
+function bindReg(){
+function pv(){var s=+$('fs').value,d=+$('fdi').value;if(!s||!d){$('pv').innerHTML='';$('al').innerHTML='';return}
+var k=cat(s,d);$('pv').innerHTML=bd(k);$('al').innerHTML=k==='cr'?alertHtml():''}
+$('fs').oninput=$('fdi').oninput=pv;
+$('sv').onclick=function(){
+var s=+$('fs').value,d=+$('fdi').value,dt=$('fd').value,t=$('ft').value;
+if(!(s>=50&&s<=300&&d>=30&&d<=200)||s<=d){$('ms').textContent='Revisa los valores de sistólica y diastólica.';return}
+if(!dt||!t){$('ms').textContent='Indica fecha y hora.';return}
+rows.push({id:Date.now(),date:dt,time:t,sys:s,dia:d,pul:+$('fp').value||'',note:$('fn').value.trim()});
+save();var k=cat(s,d);msg='Guardado: '+s+'/'+d+' ('+CT[k][0]+')';render();
+if(k==='cr')$('al').innerHTML=alertHtml();
+};}
+function alertHtml(){return'<div class="alert">⚠️ Valor en rango de crisis hipertensiva. Repite la medición tras 5 minutos de reposo. Si se confirma, requiere atención médica urgente; si hay dolor de pecho, falta de aire, debilidad, alteración del habla o visión, llama al 112.</div>'}
+/* ---------- Dashboard ---------- */
+function vDash(){
+var last=rows[rows.length-1],h='';
+h+='<div class="legend">'+Object.keys(CT).map(bd).join('')+'</div>';
+if(last){var k=cat(last.sys,last.dia);
+h+='<div class="box c-'+k+'"><div class="mut">Última toma · '+fdy(last.date)+' '+last.time+'</div><div class="big-n">'+last.sys+'/'+last.dia+'</div><div>'+bd(k)+(last.pul?' <span class="mut">pulso '+last.pul+'</span>':'')+'</div></div>';
+if(k==='cr')h+=alertHtml();}else h+='<div class="card mut">Aún no hay tomas. Ve a «Registrar».</div>';
+var we=add(wk,6),a=inRange(wk,we),st=stats(a);
+h+='<div class="nav"><button id="pw">‹</button><b>Semana '+fd(wk)+' – '+fdy(we)+'</b><button id="nw">›</button></div>';
+h+='<div class="card"><h2>Resumen semanal</h2>';
+if(st){h+='<div style="margin-bottom:8px">'+bd(st.k)+' <b style="font-size:20px">'+st.s+'/'+st.d+'</b> <span class="mut">media · '+st.n+' tomas'+(st.p?' · pulso '+st.p:'')+'</span></div>'+
+'<div class="mut">Máx. '+st.maxS+'/'+st.maxD+' · Mín. '+st.minS+'/'+st.minD+'</div><div class="chips">'+
+Object.keys(CT).filter(function(k){return st.c[k]}).map(function(k){return'<span class="chip c-'+k+'">'+CT[k][0]+': '+st.c[k]+' ('+Math.round(100*st.c[k]/st.n)+'%)</span>'}).join('')+'</div>'}
+else h+='<div class="mut">Sin tomas esta semana.</div>';
+h+='</div><div class="card"><h2>Estadísticas diarias (lunes a domingo)</h2>';
+for(var i=0;i<7;i++){var ds=add(wk,i),dr=inRange(ds,ds),s=stats(dr);
+h+='<div class="day" style="border-left-color:'+(s?'var(--'+s.k+')':'var(--bd)')+'"><b>'+DN[i]+' '+fd(ds)+'</b> '+
+(s?' · '+s.s+'/'+s.d+' media · '+s.n+' tomas '+bd(s.k)+'<div class="chips">'+dr.map(chip).join('')+'</div>':'<span class="mut"> · sin tomas</span>')+'</div>'}
+h+='</div><div class="card"><h2>Resumen por semanas</h2><div class="sc">'+weeklyTable()+'</div></div>';
+return h;}
+function weeks(){var m={};rows.forEach(function(r){var w=mon(r.date);(m[w]=m[w]||[]).push(r)});
+return Object.keys(m).sort().reverse().map(function(w){return{w:w,st:stats(m[w])}})}
+function weeklyTable(){var ws=weeks();if(!ws.length)return'<div class="mut">Sin datos.</div>';
+return'<table><tr><th>Semana</th><th>Tomas</th><th>Media</th><th>Estado</th></tr>'+ws.slice(0,12).map(function(x){return'<tr><td>'+fd(x.w)+'–'+fd(add(x.w,6))+'</td><td>'+x.st.n+'</td><td><b>'+x.st.s+'/'+x.st.d+'</b></td><td>'+bd(x.st.k)+'</td></tr>'}).join('')+'</table>'}
+document.addEventListener('click',function(e){
+if(e.target.id==='pw'){wk=add(wk,-7);render()}if(e.target.id==='nw'){wk=add(wk,7);render()}});
+/* ---------- Datos ---------- */
+function vDat(){
+return'<div class="card"><h2>Exportar / resumen</h2><div class="mut">Los archivos CSV se abren directamente en Excel.</div>'+
+'<button class="btn" id="x1">Descargar todas las tomas (CSV)</button>'+
+'<button class="btn s" id="x2">Descargar resumen diario (CSV)</button>'+
+'<button class="btn s" id="x3">Descargar resumen semanal (CSV)</button>'+
+'<button class="btn s" id="x4">Generar resumen de la semana en texto</button>'+
+'<div class="mut" id="xm" style="margin-top:8px;font-weight:600"></div><textarea id="tx" readonly style="margin-top:8px;display:none"></textarea>'+
+'<button class="btn" id="sh" style="display:none">Compartir / guardar en Drive</button><button class="btn s" id="cp" style="display:none">Copiar</button></div>'+
+'<div class="card"><h2>Importar CSV</h2><div class="mut">Para recuperar datos guardados antes o pasarlos a otro móvil. No duplica tomas existentes.</div><input type="file" id="im" accept=".csv,text/csv,.txt" style="margin-top:8px"><div class="mut" id="im2"></div></div>'+
+'<div class="card"><h2>Historial ('+rows.length+')</h2><div class="sc">'+hist()+'</div></div>';}
+function hist(){if(!rows.length)return'<div class="mut">Sin tomas.</div>';
+return'<table><tr><th>Fecha</th><th>Toma</th><th>Estado</th><th></th></tr>'+rows.slice().reverse().slice(0,200).map(function(r){return'<tr><td>'+fd(r.date)+' '+r.time+'</td><td><b>'+r.sys+'/'+r.dia+'</b>'+(r.pul?' <span class="mut">♥'+r.pul+'</span>':'')+(r.note?'<div class="mut">'+esc(r.note)+'</div>':'')+'</td><td>'+bd(cat(r.sys,r.dia))+'</td><td><button class="btn d" data-del="'+r.id+'">✕</button></td></tr>'}).join('')+'</table>'}
+function q(v){v=String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function csv(h,a){return'\ufeff'+[h].concat(a).map(function(r){return r.map(q).join(';')}).join('\r\n')}
+var last={n:'',t:''};
+function show(name,text,note){last={n:name,t:text};var x=$('tx');x.style.display='block';x.value=text;$('sh').style.display='block';$('cp').style.display='block';$('xm').textContent=note}
+function share(){if(!last.t)return;
+var f;try{f=new File([last.t],last.n,{type:last.n.slice(-3)==='csv'?'text/csv':'text/plain'})}catch(e){}
+if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:last.n}).catch(function(){})}
+else if(navigator.share){navigator.share({title:last.n,text:last.t}).catch(function(){})}
+else $('xm').textContent='Compartir no disponible: usa «Copiar» y pega en Excel o Drive.'}
+function copy(){var x=$('tx');x.select();try{navigator.clipboard.writeText(last.t).then(function(){$('xm').textContent='Copiado. Pégalo en un Google Sheet o en un archivo .csv.'},function(){document.execCommand('copy');$('xm').textContent='Copiado.'})}catch(e){try{document.execCommand('copy');$('xm').textContent='Copiado.'}catch(e2){}}}
+function dl(name,text){try{var b=new Blob(['\ufeff'+text.replace(/^\ufeff/,'')],{type:name.slice(-3)==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'});var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500);return true}catch(e){return false}}
+function out(name,text){$('xm').textContent='Preparando '+name+'…';last={n:name,t:text};
+var done=false;setTimeout(function(){if(!done)show(name,text,'La descarga directa no responde. Usa «Compartir / guardar en Drive» o «Copiar».')},2500);
+(typeof claude!=='undefined'?claude.use('downloads'):Promise.resolve(null)).then(function(d){
+if(!d){done=true;dl(name,text);show(name,text,'Descargando '+name+'. Si no aparece en tus descargas, usa «Compartir / guardar en Drive» o «Copiar».');return}
+return d.save({filename:name,data:text}).then(function(){done=true;show(name,text,'Archivo guardado: '+name+'. Si no lo ves, usa «Compartir / guardar en Drive».')},function(e){done=true;if(!(e&&e.code==='declined'))dl(name,text);show(name,text,e&&e.code==='declined'?'Descarga cancelada. Puedes compartirlo o copiarlo.':'No se pudo descargar. Usa «Compartir / guardar en Drive» o «Copiar».')})
+}).catch(function(){done=true;dl(name,text);show(name,text,'Descarga directa no disponible. Usa «Compartir / guardar en Drive» o «Copiar».')})}
+function dailyRows(){var m={};rows.forEach(function(r){(m[r.date]=m[r.date]||[]).push(r)});
+return Object.keys(m).sort().map(function(d){var s=stats(m[d]);return[d,DN[(pd(d).getDay()+6)%7],s.n,s.s,s.d,s.p,s.maxS,s.maxD,s.minS,s.minD,CT[s.k][0]]})}
+function bindDat(){
+$('x1').onclick=function(){out('tension_tomas.csv',csv(['fecha','hora','sistolica','diastolica','pulso','categoria','nota'],rows.map(function(r){return[r.date,r.time,r.sys,r.dia,r.pul,CT[cat(r.sys,r.dia)][0],r.note]})))};
+$('x2').onclick=function(){out('tension_resumen_diario.csv',csv(['fecha','dia','tomas','sis_media','dia_media','pulso_medio','sis_max','dia_max','sis_min','dia_min','categoria_media'],dailyRows()))};
+$('x3').onclick=function(){out('tension_resumen_semanal.csv',csv(['semana_inicio_lunes','semana_fin_domingo','tomas','sis_media','dia_media','pulso_medio','sis_max','dia_max','sis_min','dia_min','categoria_media','normal','elevada','hta1','hta2','crisis'],weeks().reverse().map(function(x){var s=x.st;return[x.w,add(x.w,6),s.n,s.s,s.d,s.p,s.maxS,s.maxD,s.minS,s.minD,CT[s.k][0],s.c.n,s.c.e,s.c.g1,s.c.g2,s.c.cr]})))};
+$('x4').onclick=function(){var we=add(wk,6),a=inRange(wk,we),s=stats(a),t;
+if(!s)t='Semana '+fdy(wk)+' – '+fdy(we)+': sin tomas registradas.';
+else{t='Resumen de tensión arterial · semana '+fdy(wk)+' – '+fdy(we)+'\nTomas: '+s.n+'\nMedia: '+s.s+'/'+s.d+' mmHg ('+CT[s.k][0]+')'+(s.p?' · pulso medio '+s.p:'')+'\nMáxima: '+s.maxS+'/'+s.maxD+' · Mínima: '+s.minS+'/'+s.minD+'\nDistribución: '+Object.keys(CT).filter(function(k){return s.c[k]}).map(function(k){return CT[k][0]+' '+s.c[k]}).join(', ')+'\n\nPor día:';
+for(var i=0;i<7;i++){var ds=add(wk,i),d=stats(inRange(ds,ds));t+='\n'+DN[i]+' '+fd(ds)+': '+(d?d.n+' tomas, media '+d.s+'/'+d.d+' ('+CT[d.k][0]+')':'sin tomas')}}
+show('tension_resumen_semana.txt',t,'Resumen listo; se descarga como .txt. También puedes copiarlo o compartirlo.');dl('tension_resumen_semana.txt',t);$('tx').select()};
+$('sh').onclick=share;$('cp').onclick=copy;
+$('im').onchange=function(e){var f=e.target.files[0];if(!f)return;var fr=new FileReader();
+fr.onload=function(){var n=impCsv(String(fr.result));$('im2').textContent=n+' tomas nuevas importadas.';if(n){save();setTimeout(render,900)}};fr.readAsText(f)};
+document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(confirm('¿Borrar esta toma?')){rows=rows.filter(function(r){return String(r.id)!==b.dataset.del});save();render()}}});
+}
+function parseLine(l,sep){var o=[],c='',iq=false;for(var i=0;i<l.length;i++){var ch=l[i];if(iq){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else iq=false}else c+=ch}else if(ch==='"')iq=true;else if(ch===sep){o.push(c);c=''}else c+=ch}o.push(c);return o}
+function impCsv(t){var L=t.replace(/^\ufeff/,'').split(/\r?\n/).filter(function(x){return x.trim()});if(L.length<2)return 0;
+var sep=L[0].indexOf(';')>-1?';':',',n=0;
+L.slice(1).forEach(function(l){var c=parseLine(l,sep),dt=c[0],tm=c[1],s=+c[2],d=+c[3];
+if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)||!/^\d{2}:\d{2}$/.test(tm)||!(s>0&&d>0))return;
+if(rows.some(function(r){return r.date===dt&&r.time===tm&&r.sys===s&&r.dia===d}))return;
+rows.push({id:Date.now()+n,date:dt,time:tm,sys:s,dia:d,pul:+c[4]||'',note:c[6]||''});n++});return n}
+render();
+</script>
+</body>
+</html>
